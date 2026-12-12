@@ -112,8 +112,8 @@ pre.ptxt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:32
 <div id="app" hidden>
   <header class="hero">
     <div class="hero-in">
-      <div class="eyebrow">Internal showcase · test run 12–13 Dec 2026</div>
-      <h1>The best new cases from <b>golden_eagle</b> <span class="amp">&amp;</span> <b>white_crow</b></h1>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="h1"></h1>
       <p class="lede" id="lede"></p>
       <div class="stats" id="stats"></div>
     </div>
@@ -191,11 +191,11 @@ pre.ptxt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:32
   })();
 
   /* ================= gallery ================= */
-  var D, ITEMS = [], view = [], st = { model: 'all', min: 0, cat: '', q: '', sort: 'score' };
+  var VM = '', PM = '', D, ITEMS = [], view = [], st = { model: 'all', min: 0, cat: '', q: '', sort: 'score' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(h) { var t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; }
   function isVid(u) { return /\.(mp4|mov|webm)(\?|#|$)/i.test(u || ''); }
-  function arOf(it) { var m = /(\d+)\s*:\s*(\d+)/.exec(it.format || ''); return m ? m[1] + '/' + m[2] : (it.model === 'golden_eagle' ? '16/9' : '1/1'); }
+  function arOf(it) { var m = /(\d+)\s*:\s*(\d+)/.exec(it.format || ''); return m ? m[1] + '/' + m[2] : (it.model === VM ? '16/9' : '1/1'); }
   function scCls(s) { return s >= 9 ? '' : s >= 8 ? 's8' : 's7'; }
   function rk(i) { return i.pick ? 100 + (i.score || 0) : i.score; }
   function badge(it, t) { var s = t && t.score != null ? t.score : it.score; return it.pick && s == null ? '<span class="sc pk">Director\'s pick</span>' : '<span class="sc ' + scCls(s) + '">' + (it.pick ? '★ ' : '') + fmtS(s) + '</span>'; }
@@ -204,12 +204,14 @@ pre.ptxt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:32
 
   function start(d) {
     D = d; ITEMS = d.items;
-    var nv = ITEMS.filter(function (i) { return i.model === 'golden_eagle'; }).length, np = ITEMS.length - nv;
+    VM = d.models[0]; PM = d.models[1];
+    $('#h1').innerHTML = d.h1; $('#eyebrow').textContent = d.eyebrow;
+    var nv = ITEMS.filter(function (i) { return i.model === VM; }).length, np = ITEMS.length - nv;
     $('#lede').innerHTML = esc(d.lede || '');
-    $('#stats').innerHTML = [[nv, 'golden_eagle videos'], [np, 'white_crow images'], [d.cats_n || '', 'categories'], [d.min_score || '', 'min score']]
+    $('#stats').innerHTML = [[nv, VM + ' videos'], [np, PM + ' images'], [d.cats_n || '', 'categories'], [d.min_score || '', 'min score']]
       .map(function (x) { return '<div class="stat"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('');
     $('#foot').innerHTML = d.foot || '';
-    seg('#segModel', [['all', 'All ' + ITEMS.length], ['golden_eagle', 'Video ' + nv], ['white_crow', 'Photo ' + np]], 'model');
+    seg('#segModel', [['all', 'All ' + ITEMS.length], [VM, 'Video ' + nv], [PM, 'Photo ' + np]], 'model');
     seg('#segScore', [[0, 'Any score'], [8, '8+'], [9, '9+']], 'min');
     $('#q').addEventListener('input', function () { st.q = this.value.trim().toLowerCase(); render(); });
     $('#sort').addEventListener('change', function () { st.sort = this.value; render(); });
@@ -268,7 +270,7 @@ pre.ptxt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:32
   }, { rootMargin: '600px 0px' });
 
   function mediaHtml(it, t) {
-    var tag = '<span class="tag ' + (it.model === 'golden_eagle' ? 'v' : 'p') + '">' + it.model + '</span>' + badge(it, t);
+    var tag = '<span class="tag ' + (it.model === VM ? 'v' : 'p') + '">' + it.model + '</span>' + badge(it, t);
     if (isVid(t.url)) return '<video muted playsinline loop preload="metadata"' + (t.thumb ? ' poster="' + esc(t.thumb) + '"' : '') + ' data-src="' + esc(t.url) + '"></video><span class="play"></span>' + tag + (it.dur ? '<span class="dur">' + esc(it.dur) + '</span>' : '');
     return '<img alt="" decoding="async" data-src="' + esc(t.thumb || t.url) + '">' + tag;
   }
