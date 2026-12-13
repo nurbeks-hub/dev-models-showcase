@@ -95,6 +95,7 @@ pre.ptxt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:32
 .lb-nav.prev{left:14px}.lb-nav.next{right:414px}
 @media (max-width:900px){.bar{position:static}.lb{grid-template-columns:1fr;grid-template-rows:auto 1fr}.lb-side{border-left:0;border-top:1px solid var(--line);padding-top:16px}.lb-media{padding:50px 10px 10px}.lb-media video,.lb-media img{max-height:55vh}.lb-nav.next{right:14px}.lb-nav{top:30%}
 .hero{padding:40px 16px 20px}.bar-in,.chips,.grid,.foot{padding-left:14px;padding-right:14px}.grid{grid-template-columns:1fr}}
+.card .lnk{margin:8px 0 0;font-size:12px}.card .lnk a,#lbSide a.open{color:var(--acc);text-decoration:none}.card .lnk a:hover,#lbSide a.open:hover{text-decoration:underline}
 
 </style></head>
 <body>
@@ -195,6 +196,8 @@ pre.ptxt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:32
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(h) { var t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; }
   function isVid(u) { return /\.(mp4|mov|webm)(\?|#|$)/i.test(u || ''); }
+  function shareUrl(u) { var m = isVid(u) && /_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.[a-z0-9]+$/i.exec(u || ''); return m ? 'https://feat-golden-eagle-video-fnf-dev.higgsfield-dev.workers.dev/share/' + m[1] + '?utm_source=copylink&utm_medium=share&utm_campaign=asset_share&utm_content=video' : ''; }
+  function linkHtml(t) { var sh = shareUrl(t.url); return sh ? '<a class="open" href="' + esc(sh) + '" target="_blank" rel="noopener">Open on Higgsfield ↗</a>' : '<a class="open" href="' + esc(t.url) + '" target="_blank" rel="noopener">Open original file ↗</a>'; }
   function arOf(it) { var m = /(\d+)\s*:\s*(\d+)/.exec(it.format || ''); return m ? m[1] + '/' + m[2] : (it.model === VM ? '16/9' : '1/1'); }
   function scCls(s) { return s >= 9 ? '' : s >= 8 ? 's8' : 's7'; }
   function rk(i) { return i.pick ? 100 + (i.score || 0) : i.score; }
@@ -297,7 +300,7 @@ pre.ptxt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:32
     var n = el('<article class="card" id="' + esc(it.id) + '"><div class="m" style="--ar:' + arOf(it) + '">' + mediaHtml(it, it.takes[0]) + '</div>' +
       (it.takes.length > 1 ? '<div class="takes">' + it.takes.map(function (t, k) { return '<button type="button" class="' + (k ? '' : 'on') + '">' + esc(t.label) + (t.score != null ? ' · ' + fmtS(t.score) : '') + '</button>'; }).join('') + '</div>' : '') +
       '<div class="body"><div class="cat">' + esc(it.category) + '</div><h3>' + esc(it.title) + '</h3><p class="desc">' + esc(it.desc) + '</p>' +
-      '<div class="meta"><span>' + esc(it.format) + '</span><span title="' + esc(it.score_src || '') + '">' + scTxt(it) + '</span>' + (it.pick ? '<span>Director\'s pick</span>' : '') + '</div>' + insHtml(it) + promptBlock(it) + '</div></article>');
+      '<div class="meta"><span>' + esc(it.format) + '</span><span title="' + esc(it.score_src || '') + '">' + scTxt(it) + '</span>' + (it.pick ? '<span>Director\'s pick</span>' : '') + '</div>' + (shareUrl(it.takes[0].url) ? '<p class="lnk">' + linkHtml(it.takes[0]) + '</p>' : '') + insHtml(it) + promptBlock(it) + '</div></article>');
     var m = n.querySelector('.m');
     function bindMedia() {
       var v = m.querySelector('video');
@@ -310,7 +313,7 @@ pre.ptxt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:32
     m.addEventListener('click', function () { openLb(idx, ti); });
     [].forEach.call(n.querySelectorAll('.takes button'), function (b, k) {
       b.onclick = function () {
-        ti = k; [].forEach.call(b.parentNode.children, function (c) { c.className = ''; }); b.className = 'on';
+        ti = k; [].forEach.call(b.parentNode.children, function (c) { c.className = ''; }); b.className = 'on'; var ln = n.querySelector('.lnk'); if (ln) ln.innerHTML = linkHtml(it.takes[k]);
         io.unobserve(m); var nm = m.cloneNode(false); nm.innerHTML = mediaHtml(it, it.takes[k]); m.parentNode.replaceChild(nm, m); m = nm;
         bindMedia(); m.addEventListener('click', function () { openLb(idx, ti); }); io.observe(m);
       };
@@ -332,7 +335,7 @@ pre.ptxt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:32
       '<div class="meta" style="margin:10px 0"><span>' + esc(it.format) + '</span><span>' + esc(t.label) + '</span><span>' + scTxt(it, t) + '</span>' + (it.score_src ? '<span>' + esc(it.score_src) + '</span>' : '') + '</div>' +
       (it.takes.length > 1 ? '<div class="takes" style="padding:0 0 10px">' + it.takes.map(function (x, k) { return '<button type="button" class="' + (k === lbT ? 'on' : '') + '" data-k="' + k + '">' + esc(x.label) + (x.score != null ? ' · ' + fmtS(x.score) : '') + '</button>'; }).join('') + '</div>' : '') +
       insHtml(it) + '<div style="height:10px"></div>' + promptBlock(it, true) +
-      '<p style="margin-top:14px;font-size:12px"><a href="' + esc(t.url) + '" target="_blank" rel="noopener">Open original file ↗</a></p>';
+      '<p style="margin-top:14px;font-size:12px">' + linkHtml(t) + '</p>';
     [].forEach.call(s.querySelectorAll('.takes button'), function (b) { b.onclick = function () { lbT = +b.dataset.k; showLb(); }; });
     [].forEach.call(s.querySelectorAll('.ins img'), function (im) { im.addEventListener('click', function () { window.open(im.dataset.full || im.src, '_blank', 'noopener'); }); });
     wireCopy(s, it);
