@@ -196,7 +196,8 @@ pre.ptxt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:32
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(h) { var t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; }
   function isVid(u) { return /\.(mp4|mov|webm)(\?|#|$)/i.test(u || ''); }
-  function shareUrl(u) { var m = isVid(u) && /_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.[a-z0-9]+$/i.exec(u || ''); return m ? 'https://feat-golden-eagle-video-fnf-dev.higgsfield-dev.workers.dev/share/' + m[1] + '?utm_source=copylink&utm_medium=share&utm_campaign=asset_share&utm_content=video' : ''; }
+  var SHARE = '';
+  function shareUrl(u) { if (!SHARE) return ''; var m = isVid(u) && /_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.[a-z0-9]+$/i.exec(u || ''); return m ? SHARE + m[1] + '?utm_source=copylink&utm_medium=share&utm_campaign=asset_share&utm_content=video' : ''; }
   function linkHtml(t) { var sh = shareUrl(t.url); return sh ? '<a class="open" href="' + esc(sh) + '" target="_blank" rel="noopener">Open on Higgsfield ↗</a>' : '<a class="open" href="' + esc(t.url) + '" target="_blank" rel="noopener">Open original file ↗</a>'; }
   function arOf(it) { var m = /(\d+)\s*:\s*(\d+)/.exec(it.format || ''); return m ? m[1] + '/' + m[2] : (it.model === VM ? '16/9' : '1/1'); }
   function scCls(s) { return s >= 9 ? '' : s >= 8 ? 's8' : 's7'; }
@@ -207,7 +208,7 @@ pre.ptxt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:32
 
   function start(d) {
     D = d; ITEMS = d.items;
-    VM = d.models[0]; PM = d.models[1];
+    VM = d.models[0]; PM = d.models[1]; SHARE = d.share || '';
     $('#h1').innerHTML = d.h1; $('#eyebrow').textContent = d.eyebrow;
     var nv = ITEMS.filter(function (i) { return i.model === VM; }).length, np = ITEMS.length - nv;
     $('#lede').innerHTML = esc(d.lede || '');
